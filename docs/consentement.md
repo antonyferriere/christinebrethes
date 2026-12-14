@@ -1,19 +1,19 @@
 # GLOBAL-04 — Consentement
 
-Une seule finalité facultative : mesure d'audience, donc pas de bouton Personnaliser artificiel. Acceptation et refus de même importance visuelle et même nombre de clics. Aucune case précochée. Choix local cb-consent-v1 pendant six mois calendaires ; données corrompues, futures ou expirées ignorées. Les quatre états Consent Mode v2 sont définis dans le contrat commun, publicité toujours refusée. Le gestionnaire n'importe jamais Analytics : événement cb:consent, lecture partagée et stockage synchronisent les deux modules sans circularité.
+Une seule finalité facultative : mesure d'audience, donc pas de bouton Personnaliser artificiel. Acceptation et refus de même importance visuelle (deux boutons outline) et même nombre de clics. Bandeau fixe non modal, sans blocage de la navigation ; la croix vaut refus au premier choix, puis conserve le choix existant. Aucune case précochée. Choix local cb-consent-v1 pendant six mois calendaires ; données corrompues, futures ou expirées ignorées. Les quatre états Consent Mode v2 sont définis dans le contrat commun, publicité toujours refusée. Le gestionnaire n'importe jamais Analytics : événement cb:consent, lecture partagée et stockage synchronisent les deux modules sans circularité.
 
 Sans identifiant GA valide, aucun affichage automatique. Le bouton footer reste disponible et explique qu'aucun outil facultatif n'est actif. CONSENT_PREVIEW=true permet de tester le dialogue sans GA en préproduction (ignoré avec NODE_ENV=production, --production ou productionReady). En production, le workflow définit par défaut G-5697087JK8 ; la variable GA_MEASUREMENT_ID permet une surcharge ou la désactivation (disabled). Hors production, aucun identifiant réel par défaut. Identifiants de test : ANALYTICS_ENV=development et GA_DEV_MEASUREMENT_ID. Le fichier .env.example n'est pas chargé automatiquement.
 
 ## Recette avant activation
 
 - Sans configuration : pas de dialogue automatique ni requête Google ; Gestion des cookies reste accessible.
-- Preview : tester Tab, Shift+Tab, Entrée, Escape et retour du focus ; contrôles natifs du dialog, fond inerte. Vérifier mobile/tablette/ordinateur.
+- Preview : tester Tab, Shift+Tab, Entrée, Escape dans le bandeau et retour du focus après ouverture manuelle ; aucune capture du focus ni fond inerte. Vérifier mobile/tablette/ordinateur et position fixe au scroll.
 - Refus : aucune requête Analytics, choix conservé après navigation et six mois.
 - Accord : avec GLOBAL-03 et propriété de test, script uniquement après clic et un page_view.
 - Retrait depuis le footer : choix refusé, purge cookies GA accessibles, arrêt immédiat et rechargement sans script par GLOBAL-03. Vérifier aussi un autre onglet et un choix expiré.
 - Sans stockage disponible, le choix s'applique à la page courante ; il sera demandé à nouveau sur une autre page.
 
-Les scénarios de stockage/configuration et le markup sont testés automatiquement. La navigation clavier réelle, le rendu responsive, la purge dans un navigateur réel et le réseau Google restent à vérifier : Chromium ne démarre pas dans l'environnement d'exécution. Aucun test visuel n'est déclaré réussi.
+La CI exécute les tests Node et un contrôle Chromium à cinq tailles de fenêtre avec captures et balise GA simulée. La vérification visuelle des captures, la purge et les payloads réseau Google réels restent nécessaires avant mise en production.
 
 ## Validation Christine
 

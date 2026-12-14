@@ -1,7 +1,10 @@
 import { currentConsent, readPrivacyConfig, clearAnalyticsCookies, CONSENT_EVENT, CONSENT_KEY, deniedState } from './consent-state.js';
-// Do not send visits to health-related, legal, unknown or error pages.
-const publicPaths = new Set(['/', '/a-propos/', '/contact/', '/tarifs/', '/accompagnements/coaching-professionnel/', '/entreprises-organisations/']);
-export function safePath(path) { return publicPaths.has(path) ? path : null; }
+// All generated pages, including health, legal and 404; never forward an arbitrary path.
+const publicPaths = new Set(['/', '/accompagnements/', '/a-propos/', '/contact/', '/tarifs/', '/mentions-legales/', '/confidentialite/', '/entreprises-organisations/', '/accompagnements/coaching-professionnel/', '/accompagnements/sante-travail/', '/accompagnements/pleine-conscience/', '/404/']);
+export function safePath(path) {
+  const canonical = path === '/404.html' ? '/404/' : path.replace(/index\.html$/, '');
+  return publicPaths.has(canonical) ? canonical : null;
+}
 const productionId = 'G-5697087JK8';
 export function interaction(url, origin) {
   if (url.protocol === 'tel:') return 'phone_click';
