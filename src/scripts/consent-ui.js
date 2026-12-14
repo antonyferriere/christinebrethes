@@ -1,34 +1,62 @@
 import { currentConsent, saveConsent, readPrivacyConfig } from './consent-state.js';
-export function consentMarkup(active, accepted = false) {
-  return `<h2 id="cookie-title">Vos choix de confidentialité</h2><p id="cookie-description">${active ? 'Avec votre accord, Google Analytics mesure la fréquentation de certaines pages généralistes et les clics de contact pour améliorer le site. Les pages consacrées à la santé et à la pleine conscience sont exclues. Aucun suivi publicitaire n’est activé. Vous pouvez refuser sans limiter votre accès au site.' : 'Aucun outil facultatif de mesure d’audience n’est actif sur ce site. Aucun accord n’est nécessaire pour le consulter.'}</p>${active ? `<p>Votre choix, accord ou refus, est conservé six mois sur cet appareil. Vous pouvez le modifier à tout moment depuis « Gestion des cookies ».</p><p>${accepted ? 'Votre choix actuel : mesure d’audience acceptée. « Tout refuser » permet de retirer cet accord.' : 'La mesure d’audience est désactivée tant que vous ne l’acceptez pas.'}</p><div class="consent-actions"><button type="button" class="button" data-consent="no">Tout refuser</button><button type="button" class="button" data-consent="yes">Tout accepter</button></div>` : ''}<p><a href="/confidentialite/">Lire la politique de confidentialité</a></p><button class="consent-close" type="button" data-consent-close>${accepted ? 'Fermer sans modifier mon choix' : 'Fermer sans accepter'}</button>`;
+
+const INITIAL_DELAY = 400;
+export function consentMarkup(active) {
+  return `<div class="consent-copy"><h2 id="cookie-title">Vos choix de confidentialité</h2><p id="cookie-description">${active ? 'Avec votre accord, Google Analytics mesure l’audience du site pour l’améliorer. Aucun suivi publicitaire. ' : 'Aucun outil facultatif de mesure d’audience n’est actif. '}<a href="/confidentialite/">En savoir plus</a>.</p></div>
+  ${active ? '<div class="consent-actions"><button type="button" class="button" data-consent="no">Tout refuser</button><button type="button" class="button" data-consent="yes">Tout accepter</button></div>' : '<div class="consent-actions consent-actions-single"><button type="button" class="button" data-consent-dismiss>Fermer</button></div>'}`;
 }
+
 export function initializeConsent() {
   const config = readPrivacyConfig();
   const active = Boolean(config.id || config.preview);
-  const dialog = document.createElement('dialog');
-  dialog.className = 'consent-dialog';
-  dialog.setAttribute('aria-labelledby', 'cookie-title');
-  dialog.setAttribute('aria-describedby', 'cookie-description');
-  document.body.append(dialog);
-  let trigger;
+  const banner = document.createElement('section');
+  banner.className = 'consent-banner';
+  banner.hidden = true;
+  banner.setAttribute('aria-labelledby', 'cookie-title');
+  banner.setAttribute('aria-describedby', 'cookie-description');
+  document.body.append(banner);
+  let trigger, timer, manuallyOpened = false;
+  const updateClearance = () => {
+    const bottom = parseFloat(getComputedStyle(banner).bottom) || 0;
+    document.documentElement.style.setProperty('--consent-clearance', banner.hidden ? '0px' : Math.ceil(banner.offsetHeight + bottom + 8) + 'px');
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(updateClearance).observe(banner);
+  window.addEventListener('resize', updateClearance);
   function open(button) {
+    if (button) { manuallyOpened = true; clearTimeout(timer); }
     trigger = button;
-    dialog.innerHTML = consentMarkup(active, currentConsent()?.analytics === true);
-    if (!dialog.open) dialog.showModal();
+    banner.innerHTML = consentMarkup(active);
+    banner.hidden = false;
+    updateClearance();
+    // An unsolicited banner must not steal focus or make the page inert.
+    if (button) banner.querySelector('button').focus({ preventScroll: true });
   }
-  dialog.addEventListener('click', event => {
+  function close(choice) {
+    if (active && typeof choice === 'boolean') saveConsent(choice);
+    banner.hidden = true;
+    updateClearance();
+    trigger?.focus({ preventScroll: true });
+    trigger = undefined;
+  }
+  banner.addEventListener('click', event => {
     const choice = event.target.closest('[data-consent]');
-    if (choice && active) { saveConsent(choice.dataset.consent === 'yes'); dialog.close(); }
-    if (event.target.closest('[data-consent-close]')) dialog.close();
+    if (choice && active) close(choice.dataset.consent === 'yes');
+    else if (!active && event.target.closest('[data-consent-dismiss]')) close();
   });
-  dialog.addEventListener('close', () => {
-    if (active && !currentConsent()) saveConsent(false);
-    trigger?.focus();
+  // Escape can dismiss a manually reopened panel without changing a previous choice.
+  banner.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && (!active || currentConsent())) { event.preventDefault(); close(); }
   });
-  // Native dialog handles Escape, focus containment and inert background.
   document.querySelectorAll('[data-cookie-settings]').forEach(button => {
     button.addEventListener('click', () => open(button));
   });
-  if (active && !currentConsent()) open();
+  function scheduleInitialBanner() {
+    if (!active || manuallyOpened || currentConsent()) return;
+    timer = setTimeout(() => {
+      if (!manuallyOpened && !currentConsent() && banner.hidden) open();
+    }, INITIAL_DELAY);
+  }
+  if (document.readyState === 'complete') scheduleInitialBanner();
+  else window.addEventListener('load', scheduleInitialBanner, { once: true });
 }
 if (typeof document !== 'undefined') initializeConsent();

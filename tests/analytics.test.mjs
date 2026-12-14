@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initializeAnalytics, safePath, interaction } from '../src/scripts/analytics.js';
+import { readFileSync } from 'node:fs';
 import { CONSENT_EVENT, CONSENT_KEY, makeConsent } from '../src/scripts/consent-state.js';
 function environment(id, options = {}) {
  const values=new Map(); const appends=[]; const events=new Map(); let reloads=0;
@@ -32,10 +33,22 @@ test('chemins inconnus et événements non prévus exclus',()=>{
  assert.equal(interaction(new URL('https://external.test/?email=x'),'https://example.test'),null);
 });
 
-test('no tag on health pages, unknown paths, URLs with parameters or local production ID', () => {
- for (const options of [{pathname:'/accompagnements/sante-travail/'},{pathname:'/accompagnements/pleine-conscience/'},{pathname:'/404/'},{pathname:'/accompagnements/'},{search:'?email=private@example.test'},{hash:'#private'}]) {
+test('no tag on unknown paths, URLs with parameters or local production ID', () => {
+ for (const options of [{pathname:'/unknown/private@example.test'},{search:'?email=private@example.test'},{hash:'#private'}]) {
    const env=environment('G-ABC1234567',options); env.choose(true); initializeAnalytics(); assert.equal(env.appends.length,0);
  }
  const env=environment('G-5697087JK8'); env.choose(true); initializeAnalytics(); assert.equal(env.appends.length,0);
  assert.equal(safePath('/tarifs/'),'/tarifs/');
+});
+
+test('all generated canonical pages are measured after consent, including health and legal pages', () => {
+ const paths = [...readFileSync('dist/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+ for (const pathname of [...paths,'/404.html']) {
+   const env=environment('G-ABC1234567',{pathname}); initializeAnalytics(); assert.equal(env.appends.length,0);
+   env.choose(true); assert.equal(env.appends.length,1,pathname);
+   const view=window.dataLayer.find(c=>c[0]==='event'&&c[1]==='page_view');
+   assert.equal(view[2].page_location,'https://example.test'+safePath(pathname));
+   env.choose(false);
+ }
+ assert.equal(safePath('/contact/index.html'),'/contact/');
 });
