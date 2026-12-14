@@ -26,6 +26,10 @@ async function filesIn(directory, prefix = '') {
 
 export async function verifyDeployment(value, { request = fetch, directory = resolve('dist') } = {}) {
   const base = deploymentUrl(value);
+  const apache = await readFile(resolve(directory, '.htaccess'), 'utf8');
+  const expectedCsp = apache.match(/Content-Security-Policy "([^"]+)"/)?.[1];
+  assert.ok(expectedCsp, 'Build is missing CSP.');
+  const normalizeCsp = value => value.split(';').map(part => part.trim().split(/\s+/).join(' ')).filter(Boolean).sort();
   // Native fetch validates TLS certificates. Never disable that validation.
   const get = url => request(url, { redirect: 'manual', signal: AbortSignal.timeout(15000), headers: { 'Cache-Control': 'no-cache' } });
   const http = new URL('contact/?deployment-check=1', base);
@@ -75,9 +79,7 @@ export async function verifyDeployment(value, { request = fetch, directory = res
     }
     if (file.endsWith('.html')) {
       const csp = response.headers.get('content-security-policy') ?? '';
-      for (const directive of ["default-src 'self'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "object-src 'none'", "frame-ancestors 'none'"]) {
-        assert.ok(csp.split(';').map(part => part.trim()).includes(directive), `${file}: missing CSP ${directive}`);
-      }
+      assert.deepEqual(normalizeCsp(csp), normalizeCsp(expectedCsp), `${file}: missing CSP directive or unexpected CSP differs from build`);
     }
     assert.ok(Buffer.from(await response.arrayBuffer()).equals(await readFile(resolve(directory, file))),
       `${file}: deployed content differs from build (cache, wrong directory, incomplete transfer or injected content).`);

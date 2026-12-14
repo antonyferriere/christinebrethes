@@ -1,6 +1,8 @@
 import { currentConsent, readPrivacyConfig, clearAnalyticsCookies, CONSENT_EVENT, CONSENT_KEY, deniedState } from './consent-state.js';
-const publicPaths = new Set(['/', '/accompagnements/', '/a-propos/', '/contact/', '/mentions-legales/', '/confidentialite/', '/entreprises-organisations/', '/accompagnements/coaching-professionnel/', '/accompagnements/sante-travail/', '/accompagnements/pleine-conscience/']);
-export function safePath(path) { return publicPaths.has(path) ? path : '/404/'; }
+// Do not send visits to health-related, legal, unknown or error pages.
+const publicPaths = new Set(['/', '/a-propos/', '/contact/', '/tarifs/', '/accompagnements/coaching-professionnel/', '/entreprises-organisations/']);
+export function safePath(path) { return publicPaths.has(path) ? path : null; }
+const productionId = 'G-5697087JK8';
 export function interaction(url, origin) {
   if (url.protocol === 'tel:') return 'phone_click';
   if (url.protocol === 'mailto:') return 'email_click';
@@ -10,17 +12,18 @@ export function interaction(url, origin) {
 }
 export function initializeAnalytics() {
   const config = readPrivacyConfig();
-  if (!config.id) return;
+  if (!config.id || !safePath(location.pathname) || location.search || location.hash) return;
+  if (config.id === productionId && location.origin !== 'https://christinebrethes.fr') return;
   if (window.__cbAnalytics) return;
   window.__cbAnalytics = true;
   const disableKey = 'ga-disable-' + config.id;
   let loaded = false, timer, lastPage = '';
-  const allowed = () => currentConsent()?.analytics === true;
+  const allowed = () => currentConsent()?.analytics === true && Boolean(safePath(location.pathname)) && !location.search;
   function command() { window.dataLayer.push(arguments); }
   const pageLocation = () => location.origin + safePath(location.pathname);
   function track(name) {
     if (!loaded || !allowed()) return;
-    command('event', name, { page_location: pageLocation(), page_referrer: '', page_title: safePath(location.pathname), ...(config.debug ? { debug_mode: true } : {}) });
+    command('event', name, { send_to: config.id, page_location: pageLocation(), page_referrer: '', ignore_referrer: true, page_title: safePath(location.pathname), ...(config.debug ? { debug_mode: true } : {}) });
   }
   function pageView() {
     const path = safePath(location.pathname);
@@ -50,9 +53,9 @@ export function initializeAnalytics() {
     window.gtag = function () { window.dataLayer.push(arguments); };
     command('consent', 'default', deniedState);
     command('consent', 'update', { ...deniedState, analytics_storage: 'granted' });
-    command('set', { page_location: pageLocation(), page_referrer: '', page_title: safePath(location.pathname) });
+    command('set', { page_location: pageLocation(), page_referrer: '', ignore_referrer: true, page_title: safePath(location.pathname) });
     command('js', new Date());
-    command('config', config.id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 15552000, cookie_update: false });
+    command('config', config.id, { send_page_view: false, url_passthrough: false, ads_data_redaction: true, allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 15552000, cookie_update: false });
     pageView();
     const script = document.createElement('script');
     script.id = 'cb-ga-script'; script.async = true; script.referrerPolicy = 'no-referrer';
