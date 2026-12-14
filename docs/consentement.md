@@ -1,13 +1,13 @@
 # GLOBAL-04 — Consentement
 
-Une seule finalité facultative : mesure d'audience, donc pas de bouton Personnaliser artificiel. Acceptation et refus de même importance visuelle (deux boutons outline) et même nombre de clics. Bandeau fixe non modal, sans blocage de la navigation ; la croix vaut refus au premier choix, puis conserve le choix existant. Aucune case précochée. Choix local cb-consent-v1 pendant six mois calendaires ; données corrompues, futures ou expirées ignorées. Les quatre états Consent Mode v2 sont définis dans le contrat commun, publicité toujours refusée. Le gestionnaire n'importe jamais Analytics : événement cb:consent, lecture partagée et stockage synchronisent les deux modules sans circularité.
+Une seule finalité facultative : mesure d'audience, donc pas de bouton Personnaliser artificiel. Acceptation et refus de même importance visuelle (deux boutons pleins) et même nombre de clics. Bandeau fixe non modal, sans blocage de la navigation ; apparition 400 ms après le chargement complet, animation de 480 ms respectant la préférence de mouvement réduit ; pas de croix ni d’état de choix affiché. La navigation reste possible sans choisir. Escape dans le bandeau conserve le choix existant lors d’une réouverture. Aucune case précochée. Choix local cb-consent-v1 pendant six mois calendaires ; données corrompues, futures ou expirées ignorées. Les quatre états Consent Mode v2 sont définis dans le contrat commun, publicité toujours refusée. Le gestionnaire n'importe jamais Analytics : événement cb:consent, lecture partagée et stockage synchronisent les deux modules sans circularité.
 
 Sans identifiant GA valide, aucun affichage automatique. Le bouton footer reste disponible et explique qu'aucun outil facultatif n'est actif. CONSENT_PREVIEW=true permet de tester le dialogue sans GA en préproduction (ignoré avec NODE_ENV=production, --production ou productionReady). En production, le workflow définit par défaut G-5697087JK8 ; la variable GA_MEASUREMENT_ID permet une surcharge ou la désactivation (disabled). Hors production, aucun identifiant réel par défaut. Identifiants de test : ANALYTICS_ENV=development et GA_DEV_MEASUREMENT_ID. Le fichier .env.example n'est pas chargé automatiquement.
 
 ## Recette avant activation
 
 - Sans configuration : pas de dialogue automatique ni requête Google ; Gestion des cookies reste accessible.
-- Preview : tester Tab, Shift+Tab, Entrée, Escape dans le bandeau et retour du focus après ouverture manuelle ; aucune capture du focus ni fond inerte. Vérifier mobile/tablette/ordinateur et position fixe au scroll.
+- Preview : tester Tab, Shift+Tab, Entrée, Escape après réouverture et retour du focus après ouverture manuelle ; aucune capture du focus ni fond inerte. Vérifier mobile/tablette/ordinateur et position fixe au scroll.
 - Refus : aucune requête Analytics, choix conservé après navigation et six mois.
 - Accord : avec GLOBAL-03 et propriété de test, script uniquement après clic et un page_view.
 - Retrait depuis le footer : choix refusé, purge cookies GA accessibles, arrêt immédiat et rechargement sans script par GLOBAL-03. Vérifier aussi un autre onglet et un choix expiré.

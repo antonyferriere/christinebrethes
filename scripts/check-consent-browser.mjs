@@ -21,15 +21,22 @@ try {
     await page.goto(origin + '/');
     const banner = page.locator('.consent-banner');
     await banner.waitFor({ state: 'visible' });
+    assert.ok(await page.evaluate(() => performance.now() - performance.getEntriesByType('navigation')[0].loadEventEnd >= 350), label + ': delayed until after load');
+    await banner.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))));
     await page.evaluate(() => document.fonts.ready);
     assert.equal(requests, 0);
-    assert.equal(await page.locator('[aria-modal="true"], [inert]').count(), 0);
+    assert.equal(await banner.locator('[aria-modal="true"], [inert]').count(), 0);
+    assert.equal(await banner.getAttribute('aria-modal'), null);
+    assert.equal(await page.locator('main[inert], .site-header[inert], body[inert]').count(), 0);
+    assert.equal(await banner.locator('[data-consent-close]').count(), 0);
+    assert.equal(await banner.locator('.button-outline').count(), 0);
+    assert.equal(await banner.evaluate(el => getComputedStyle(el).borderTopWidth), '0px');
     assert.equal(await banner.evaluate(el => getComputedStyle(el).position), 'fixed');
     const bounds = await banner.boundingBox();
     assert.ok(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width + 1 && bounds.y + bounds.height <= height + 1, label + ': fits viewport');
     assert.ok(bounds.height < height * .8, label + ': leaves page usable');
     assert.ok(await banner.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': no horizontal overflow');
-    for (const selector of ['[data-consent="no"]','[data-consent="yes"]','[data-consent-close]']) {
+    for (const selector of ['[data-consent="no"]','[data-consent="yes"]']) {
       const button = banner.locator(selector);
       const rect = await button.boundingBox();
       assert.ok(rect.height >= 44 && rect.width >= 44, label + ': touch target');
@@ -43,7 +50,7 @@ try {
     // Underlying navigation remains actionable, not modal.
     const link = page.locator('.site-header a[href="/"]').first();
     await link.click({ trial: true });
-    await banner.locator('[data-consent-close]').click();
+    await banner.locator('[data-consent="no"]').click();
     await banner.waitFor({ state: 'hidden' });
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('cb-consent-v1')).analytics), false);
     assert.equal(requests, 0);
@@ -55,7 +62,7 @@ try {
     await page.waitForFunction(() => window.dataLayer.some(command => command[0] === 'event' && command[1] === 'page_view'));
     assert.equal(await page.evaluate(() => window.dataLayer.find(c => c[0] === 'event' && c[1] === 'page_view')[2].page_location), origin + '/accompagnements/sante-travail/');
     await page.locator('[data-cookie-settings]').click();
-    await banner.locator('[data-consent-close]').click();
+    await banner.locator('[data-consent="yes"]').press('Escape');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('cb-consent-v1')).analytics), true);
     await page.goto(origin + '/accompagnements/pleine-conscience/');
     await page.waitForFunction(() => Boolean(document.getElementById('cb-ga-script')));
@@ -65,6 +72,13 @@ try {
     await context.close();
     console.log(label + ': responsive, consent, navigation OK');
   }
+  const reduced = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const reducedPage = await reduced.newPage();
+  await reducedPage.goto(origin + '/');
+  const reducedBanner = reducedPage.locator('.consent-banner');
+  await reducedBanner.waitFor({ state: 'visible' });
+  assert.equal(await reducedBanner.evaluate(el => getComputedStyle(el).animationName), 'none');
+  await reduced.close();
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
