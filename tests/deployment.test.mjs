@@ -44,6 +44,7 @@ test('deployment check rejects stale JS, wrong MIME, missing CSP/cache rules and
     [{ stale: true }, /deployed content differs/],
     [{ mime: 'text/plain' }, /invalid MIME/],
     [{ csp: "default-src *" }, /missing CSP/],
+    [{ csp: csp.replace("script-src 'self'", "script-src 'self' https://unexpected.example") }, /missing CSP/],
     [{ cache: 'max-age=86400' }, /stale-cache/],
     [{ stateStatus: 200 }, /inventory/],
   ]) {

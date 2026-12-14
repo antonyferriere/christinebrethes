@@ -2,7 +2,7 @@
 
 Une seule finalité facultative : mesure d'audience, donc pas de bouton Personnaliser artificiel. Acceptation et refus de même importance visuelle et même nombre de clics. Aucune case précochée. Choix local cb-consent-v1 pendant six mois calendaires ; données corrompues, futures ou expirées ignorées. Les quatre états Consent Mode v2 sont définis dans le contrat commun, publicité toujours refusée. Le gestionnaire n'importe jamais Analytics : événement cb:consent, lecture partagée et stockage synchronisent les deux modules sans circularité.
 
-Sans identifiant GA valide, aucun affichage automatique. Le bouton footer reste disponible et explique qu'aucun outil facultatif n'est actif. CONSENT_PREVIEW=true permet de tester le dialogue sans GA en préproduction (ignoré avec NODE_ENV=production, --production ou productionReady). En exploitation, configurer GA_MEASUREMENT_ID dans les variables GitHub de l'environnement de déploiement ; transmission au build déjà préparée. Identifiants de test : ANALYTICS_ENV=development et GA_DEV_MEASUREMENT_ID. Le fichier .env.example n'est pas chargé automatiquement.
+Sans identifiant GA valide, aucun affichage automatique. Le bouton footer reste disponible et explique qu'aucun outil facultatif n'est actif. CONSENT_PREVIEW=true permet de tester le dialogue sans GA en préproduction (ignoré avec NODE_ENV=production, --production ou productionReady). En production, le workflow définit par défaut G-5697087JK8 ; la variable GA_MEASUREMENT_ID permet une surcharge ou la désactivation (disabled). Hors production, aucun identifiant réel par défaut. Identifiants de test : ANALYTICS_ENV=development et GA_DEV_MEASUREMENT_ID. Le fichier .env.example n'est pas chargé automatiquement.
 
 ## Recette avant activation
 
@@ -21,6 +21,6 @@ Valider identité et coordonnées du responsable, durées de conservation des de
 
 ## Fusion
 
-GLOBAL-04 et GLOBAL-03 partent toutes deux de dev et embarquent le même contrat consent-state.js, privacy-config.mjs, .env.example et test privacy-state. Conserver une seule version commune, les deux imports main.js et la modification CSP propre à GLOBAL-03. Fusion recommandée : GLOBAL-04 puis GLOBAL-03. Ne renseigner l'identifiant public qu'après recette conjointe et validation.
+GLOBAL-04 et GLOBAL-03 partent toutes deux de dev et embarquent le même contrat consent-state.js, privacy-config.mjs, .env.example et test privacy-state. Conserver une seule version commune, les deux imports main.js et la modification CSP propre à GLOBAL-03. Fusion recommandée : GLOBAL-04 puis GLOBAL-03. Ces deux modules sont maintenant intégrés dans dev. L’activation de production reste conditionnée à la recette conjointe et à la validation de la configuration Google avant fusion/déploiement.
 
 Sources : https://www.cnil.fr/fr/cookies-et-autres-traceurs/que-dit-la-loi ; https://www.cnil.fr/fr/cnil-direct/question/cookies-si-jai-refuse-ses-cookies-un-site-web-peut-il-me-redemander-de-les ; https://developers.google.com/tag-platform/security/guides/consent .
