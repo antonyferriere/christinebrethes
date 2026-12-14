@@ -52,3 +52,33 @@ test('all generated canonical pages are measured after consent, including health
  }
  assert.equal(safePath('/contact/index.html'),'/contact/');
 });
+
+ test('LinkedIn: official HTTPS hosts only, generic event after consent, no destination data', () => {
+ const origin='https://example.test';
+ for (const href of ['https://www.linkedin.com/in/christinebrethes/', 'https://linkedin.com/posts/example?private=secret']) assert.equal(interaction(new URL(href),origin),'linkedin_click');
+ for (const href of ['https://linkedin.com.example.test/', 'https://example.test/?url=linkedin.com', 'http://www.linkedin.com/in/example/']) assert.equal(interaction(new URL(href),origin),null);
+ const env=environment('G-ABC1234567');
+ initializeAnalytics();
+ const click=()=>env.events.get('click')({target:{closest:()=>({href:'https://www.linkedin.com/in/private-profile/?private=secret#fragment'})}});
+ click(); assert.equal(env.appends.length,0); assert.equal(window.dataLayer,undefined);
+ env.choose(true); click();
+ const events=window.dataLayer.filter(c=>c[0]==='event'&&c[1]==='linkedin_click');
+ assert.equal(events.length,1);
+ assert.deepEqual(events[0][2],{send_to:'G-ABC1234567',page_location:origin+'/contact/',page_referrer:'',ignore_referrer:true,page_title:'/contact/'});
+ env.choose(false); click(); assert.equal(window.dataLayer.length,0);
+ });
+
+test('Instagram: official HTTPS hosts only, generic contact event after consent', () => {
+ const origin='https://example.test';
+ for (const href of ['https://www.instagram.com/example/', 'https://instagram.com/p/example/?private=secret']) assert.equal(interaction(new URL(href),origin),'instagram_click');
+ for (const href of ['https://instagram.com.example.test/', 'https://example.test/?url=instagram.com', 'http://www.instagram.com/example/']) assert.equal(interaction(new URL(href),origin),null);
+ const env=environment('G-ABC1234567');
+ initializeAnalytics();
+ const click=()=>env.events.get('click')({target:{closest:()=>({href:'https://www.instagram.com/private-profile/?private=secret#fragment'})}});
+ click(); assert.equal(env.appends.length,0); assert.equal(window.dataLayer,undefined);
+ env.choose(true); click();
+ const events=window.dataLayer.filter(c=>c[0]==='event'&&c[1]==='instagram_click');
+ assert.equal(events.length,1);
+ assert.deepEqual(events[0][2],{send_to:'G-ABC1234567',page_location:origin+'/contact/',page_referrer:'',ignore_referrer:true,page_title:'/contact/'});
+ env.choose(false); click(); assert.equal(window.dataLayer.length,0);
+});

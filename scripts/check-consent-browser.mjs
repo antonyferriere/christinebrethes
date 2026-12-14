@@ -72,6 +72,49 @@ try {
     await context.close();
     console.log(label + ': responsive, consent, navigation OK');
   }
+  // Exercise an actual generated LinkedIn link without visiting the external service.
+  const social = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  let socialRequests = 0;
+  await social.route('https://www.googletagmanager.com/**', route => {
+    socialRequests++;
+    return route.fulfill({ contentType: 'application/javascript', body: '/* GA stub */' });
+  });
+  const socialPage = await social.newPage();
+  await socialPage.goto(origin + '/contact/');
+  const socialBanner = socialPage.locator('.consent-banner');
+  await socialBanner.waitFor({ state: 'visible' });
+  await socialPage.evaluate(() => {
+    document.addEventListener('click', event => {
+      if (event.target.closest('a[href^="https://www.linkedin.com/"], a[href^="https://www.instagram.com/"]')) event.preventDefault();
+    }, true);
+  });
+  // Instagram is not published yet: add a test-only link to exercise the real delegated click listener.
+  await socialPage.evaluate(() => {
+    const link = document.createElement('a');
+    link.id = 'instagram-test-link';
+    link.href = 'https://www.instagram.com/example/?private=secret#fragment';
+    link.textContent = 'Instagram test';
+    document.querySelector('main').append(link);
+  });
+  const instagram = socialPage.locator('#instagram-test-link');
+  const linkedin = socialPage.locator('main a[href^="https://www.linkedin.com/"]').first();
+  // The actual link dispatches a bubbling DOM click; preventDefault only prevents leaving the page.
+  await linkedin.evaluate(el => el.click());
+  await instagram.evaluate(el => el.click());
+  assert.equal(socialRequests, 0);
+  assert.equal(await socialPage.evaluate(() => Boolean(window.dataLayer?.some(c=>c[0]==='event'&&['linkedin_click','instagram_click'].includes(c[1])))), false);
+  await socialBanner.locator('[data-consent="yes"]').click();
+  await linkedin.click();
+  await instagram.evaluate(el => el.click());
+  const socialEvents = await socialPage.evaluate(() => window.dataLayer.filter(c=>c[0]==='event'&&c[1]==='linkedin_click').map(c=>c[2]));
+  assert.deepEqual(socialEvents, [{send_to:'G-ABC1234567',page_location:origin+'/contact/',page_referrer:'',ignore_referrer:true,page_title:'/contact/'}]);
+  const instagramEvents = await socialPage.evaluate(() => window.dataLayer.filter(c=>c[0]==='event'&&c[1]==='instagram_click').map(c=>c[2]));
+  assert.deepEqual(instagramEvents, [{send_to:'G-ABC1234567',page_location:origin+'/contact/',page_referrer:'',ignore_referrer:true,page_title:'/contact/'}]);
+  await socialPage.locator('[data-cookie-settings]').click();
+  await socialBanner.locator('[data-consent="no"]').click();
+  await socialPage.waitForFunction(() => !document.getElementById('cb-ga-script') && JSON.parse(localStorage.getItem('cb-consent-v1')).analytics === false);
+  await social.close();
+  console.log('LinkedIn and Instagram: consent and generic payload OK (Instagram test-only link)');
   const reduced = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const reducedPage = await reduced.newPage();
   await reducedPage.goto(origin + '/');

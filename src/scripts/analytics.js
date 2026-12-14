@@ -11,6 +11,8 @@ export function interaction(url, origin) {
   if (url.protocol === 'mailto:') return 'email_click';
   if (url.origin === origin && url.pathname === '/contact/') return 'contact_click';
   if (url.hostname === 'www.crenolibre.fr' && url.pathname.startsWith('/prendre-rdv/')) return 'booking_click';
+  if (url.protocol === 'https:' && (url.hostname === 'linkedin.com' || url.hostname === 'www.linkedin.com')) return 'linkedin_click';
+  if (url.protocol === 'https:' && (url.hostname === 'instagram.com' || url.hostname === 'www.instagram.com')) return 'instagram_click';
   return null;
 }
 export function initializeAnalytics() {
