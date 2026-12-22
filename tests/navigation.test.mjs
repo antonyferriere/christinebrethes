@@ -34,7 +34,7 @@ function fixture(isDesktop = true) {
     constructor(callback) { this.callback = callback; observers.push(this); }
     observe() {}
   };
-  const close = initializeSubmenu({ querySelector: () => item, closest: () => header });
+  const close = initializeSubmenu({ querySelectorAll: () => [item], closest: () => header });
   const expanded = () => toggle.attrs['aria-expanded'];
   return { item, toggle, panel, link, doc, win, desktop, hover, close, expanded, header, observers };
 }
