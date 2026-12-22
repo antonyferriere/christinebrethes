@@ -1,6 +1,6 @@
 import { currentConsent, readPrivacyConfig, clearAnalyticsCookies, CONSENT_EVENT, CONSENT_KEY, deniedState } from './consent-state.js';
 // All generated pages, including health, legal and 404; never forward an arbitrary path.
-const publicPaths = new Set(['/', '/accompagnements/', '/a-propos/', '/contact/', '/tarifs/', '/mentions-legales/', '/confidentialite/', '/entreprises-organisations/', '/accompagnements/coaching-professionnel/', '/accompagnements/sante-travail/', '/accompagnements/pleine-conscience/', '/404/']);
+const publicPaths = new Set(['/', '/accompagnements/', '/a-propos/', '/ressources/', '/contact/', '/tarifs/', '/mentions-legales/', '/confidentialite/', '/entreprises-organisations/', '/accompagnements/coaching-professionnel/', '/accompagnements/sante-travail/', '/accompagnements/pleine-conscience/', '/404/']);
 export function safePath(path) {
   const canonical = path === '/404.html' ? '/404/' : path.replace(/index\.html$/, '');
   return publicPaths.has(canonical) ? canonical : null;

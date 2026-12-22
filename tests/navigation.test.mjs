@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initializeSubmenu } from '../src/scripts/navigation.js';
 
-function fixture(isDesktop = true) {
+function fixture(isDesktop = true, multiple = false) {
   class Element {
     constructor() { this.handlers = {}; this.attrs = {}; this.classes = new Set(); this.classList = { toggle: (name, value) => value ? this.classes.add(name) : this.classes.delete(name) }; }
     addEventListener(name, handler) { (this.handlers[name] ||= []).push(handler); }
@@ -34,9 +34,14 @@ function fixture(isDesktop = true) {
     constructor(callback) { this.callback = callback; observers.push(this); }
     observe() {}
   };
-  const close = initializeSubmenu({ querySelectorAll: () => [item], closest: () => header });
+  const about = new Element(), aboutToggle = new Element(), aboutPanel = new Element();
+  aboutPanel.id = 'about-submenu';
+  aboutPanel.getBoundingClientRect = () => ({ bottom: 180 });
+  about.children = [aboutToggle, aboutPanel];
+  about.querySelector = selector => selector === '.submenu-toggle' ? aboutToggle : aboutPanel;
+  const close = initializeSubmenu({ querySelectorAll: () => multiple ? [item, about] : [item], closest: () => header });
   const expanded = () => toggle.attrs['aria-expanded'];
-  return { item, toggle, panel, link, doc, win, desktop, hover, close, expanded, header, observers };
+  return { aboutToggle, aboutPanel, item, toggle, panel, link, doc, win, desktop, hover, close, expanded, header, observers };
 }
 
 test('disclosure opens independently, Escape returns focus and stops propagation', () => {
@@ -164,4 +169,16 @@ test('header leaves the computed bottom margin below the submenu border', () => 
   f.desktop.matches = false;
   f.desktop.emit('change');
   assert.equal(f.header.attrs['--submenu-extension'], '0px');
+});
+
+test('opening About closes offers and keeps the correct header height', () => {
+  const f = fixture(true, true);
+  f.toggle.emit('click');
+  f.aboutToggle.emit('click');
+  assert.equal(f.expanded(), 'false');
+  assert.equal(f.aboutPanel.inert, false);
+  f.observers[0].callback();
+  assert.equal(f.header.attrs['--submenu-extension'], '82px');
+  f.close();
+  assert.equal(f.aboutPanel.inert, true);
 });
