@@ -89,6 +89,8 @@ export default {
     {
       "presentation": {"layout": "split", "tone": "ivory", "image": "livres-fleurs", "emphasis": 3},
       "title": "La pleine conscience à la lumière des neurosciences",
+      "after": ["Pour aller plus loin, découvrez ce que les études nous apprennent sur le stress, la mémoire et la prévention des rechutes dépressives."],
+      "actions": [{"label": "Découvrir les publications scientifiques", "href": "/ressources/#publications-scientifiques"}],
       "paragraphs": [
         "Depuis plusieurs décennies, la méditation fait l'objet de recherches en psychologie, en médecine et en neurosciences.",
         "Les études s'intéressent notamment à ses effets sur l'attention, la régulation émotionnelle, le stress et certains mécanismes cérébraux.",
