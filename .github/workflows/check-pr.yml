@@ -33,6 +33,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Check cookie banner on mobile, tablet and desktop
         run: node scripts/check-consent-browser.mjs
+      - name: Check responsive pages and local images
+        run: node scripts/check-pages-browser.mjs
       - name: Upload responsive cookie banner screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
