@@ -5,7 +5,7 @@ export const certifications = [
     "logo": "/assets/organisations/umenity.webp",
     "width": 221,
     "height": 220,
-    "title": "Instructrice de méditation de pleine conscience",
+    "title": "Instructrice méditation de pleine conscience",
     "date": "2026",
     "contentApproved": true,
     "logoAuthorized": true

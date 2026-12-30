@@ -20,7 +20,7 @@ export default {
       "paragraphs": [
         "Nos parcours professionnels ne sont pas toujours linéaires.",
         "Une recherche d'emploi qui se prolonge, une envie de reconversion, une perte de sens, un changement imposé ou simplement le besoin d'évoluer…",
-        "Ces périodes de questionnement peuvent devenir des occasions de mieux se connaître, de reconnaître ses ressources et de construire de nouvelles perspectives.",
+        "Ces périodes de questionnement peuvent devenir des occasions de mieux se connaître, de révéler ses ressources et de construire de nouvelles perspectives.",
         "Coach professionnelle certifiée, avec une expérience en recrutement international et en chasse de tête, je vous accompagne en associant écoute, réflexion et connaissance concrète des attentes du marché de l'emploi.",
         "Mon approche : vous aider à trouver votre place, sans vous éloigner de ce qui compte pour vous."
       ]
@@ -43,15 +43,16 @@ export default {
       "presentation": {"layout": "cards", "images": ["pages/carnet-cafe","pages/papeterie-creative","pages/bureau-ordinateur","livres-fleurs","hero/chemin-elan"]},
       "eyebrow": "Ce que nous travaillons ensemble",
       "tools": {
-        "intro": "Exemple d’outils à adapter dans une approche sur mesure et personnalisée",
+        "intro": "Exemple d’outils, dans une approche individualisée sur mesure",
         "items": [
           "La courbe de satisfaction professionnelle",
           "Les cartes de valeurs",
           "Analyse des sources d’énergie et de démotivation",
           "Questionnaire Retour Image",
-          "L’exploration des drivers",
+          "L’exploration des drivers et réalisations",
           "La boussole professionnelle",
-          "Le portefeuille de compétences et la méthode STAR"
+          "Le portefeuille de compétences et la méthode STAR",
+          "L’IKIGAI"
         ]
       },
       "title": "De la réflexion à l'action",
@@ -107,13 +108,12 @@ export default {
       "title": "Une expertise complémentaire pour vos accompagnements",
       "paragraphs": [
         "J'interviens en tant que coach et consultante indépendante, en collaboration avec des cabinets d'outplacement, de conseil RH et d'accompagnement des mobilités professionnelles.",
-        "Mon expérience en chasse de tête internationale, associée à ma pratique du coaching professionnel, me permet d'apporter une double lecture : celle du candidat et celle du recruteur.",
-        "Domaines d'intervention :"
+        "Mon expérience en chasse de tête internationale, associée à ma pratique du coaching professionnel, me permet d'apporter une double lecture : celle du candidat et celle du recruteur."
       ],
       "items": [
         "Accompagnement individuel des transitions professionnelles",
         "Outplacement et repositionnement de carrière",
-        "Bilans de parcours et valorisation des compétences",
+        "Bilans de compétences et bilans de carrière",
         "Stratégie de recherche d'emploi, CV, LinkedIn et entretiens",
         "Ateliers collectifs de dynamisation et d'employabilité",
         "Information et conseil dans le cadre de dispositifs de mobilité, notamment RCC et Points Information Conseil (PIC), selon les besoins des missions"
@@ -160,7 +160,7 @@ export default {
       "eyebrow": "Le cadre",
       "title": "Un accompagnement adapté à votre situation",
       "paragraphs": [
-        "Chaque parcours est singulier. L'accompagnement se construit selon vos besoins, vos objectifs et votre contexte professionnel."
+        "Chaque parcours est singulier. L'accompagnement se construit selon vos besoins et objectifs."
       ],
       "items": [
         "Séances individuelles et personnalisées",
