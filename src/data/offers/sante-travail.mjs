@@ -49,7 +49,7 @@ export default {
       "presentation": {"layout": "cards", "images": ["pages/carnet-cafe","pages/fauteuil-lecture","hero/horizon","pages/bureau-ordinateur","pages/nenuphar-ardeche"]},
       "eyebrow": "Ce que nous travaillons ensemble",
       "tools": {
-        "intro": "Des outils à explorer en séance et à adapter dans le cadre d’une approche sur mesure, selon la demande.",
+        "intro": "Des outils à explorer en séance dans le cadre d’une approche sur mesure",
         "items": [
           "Cartographie de la semaine de travail",
           "Journal énergie–activités",
