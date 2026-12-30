@@ -21,12 +21,13 @@ function rows(csv) {
 
 export function parsePosts(csv) {
   const [header, ...data] = rows(csv);
-  if (header?.join('|') !== 'Date|Thème|Titre|Extrait|Lien LinkedIn') return [];
+  if (header?.slice(0, 5).join('|') !== 'Date|Thème|Titre|Extrait|Lien LinkedIn') return [];
   const posts = [];
-  for (const fields of data) {
+  for (const row of data) {
+    const fields = row.slice(0, 5);
     if (fields.length !== 5 || fields.some(field => !field)) continue;
     const [date, topic, title, excerpt, url] = fields;
-    if (!/^https:\/\/(www\.)?linkedin\.com\/(posts|feed\/update)\/[^\s]+$/i.test(url)) continue;
+    if (!/^https:\/\/(?:(?:www\.)?linkedin\.com\/(?:posts|feed\/update)\/[^\s]+|lnkd\.in\/p\/[\w-]+\/?(?:\?[^\s]*)?)$/i.test(url)) continue;
     if (!/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(Date.parse(date)) ||
         new Date(date).toISOString().slice(0, 10) !== date) continue;
     posts.push({ date, topic, title, excerpt, url });
@@ -61,6 +62,49 @@ function card(post) {
   return article;
 }
 
+// Columns F:K in the same public CSV. Missing or broken data keeps the static fallback.
+// A valid header without selected studies means the editor explicitly cleared the list.
+export function parseStudies(csv) {
+  const [header, ...data] = rows(csv);
+  if (header?.slice(5, 11).join('|') !== 'Titre scientifique|Auteurs|Année|Revue|Résumé|DOI') return null;
+  const studies = [];
+  let hasContent = false;
+  for (const row of data) {
+    const fields = row.slice(5, 11);
+    if (!fields.some(Boolean)) continue;
+    hasContent = true;
+    if (fields.length !== 6 || !fields.every(Boolean)) continue;
+    const [title, authors, year, journal, summary, link] = fields;
+    const doi = link.replace(/^https:\/\/doi\.org\//i, '');
+    if (!/^\d{4}$/.test(year) || !/^10\.\d{4,9}\/[^\s]+$/.test(doi)) continue;
+    studies.push({ title, authors, year, journal, summary, doi });
+  }
+  return hasContent && !studies.length ? null : studies;
+}
+
+function reference(study) {
+  const item = document.createElement('li');
+  const article = document.createElement('article');
+  item.append(article);
+  const title = document.createElement('h3');
+  title.textContent = study.title;
+  const byline = document.createElement('p');
+  const journal = document.createElement('cite');
+  journal.textContent = study.journal;
+  byline.append(study.authors + ' · ' + study.year + ' · ', journal);
+  const summary = document.createElement('p');
+  summary.textContent = study.summary;
+  const link = document.createElement('a');
+  link.href = 'https://doi.org/' + study.doi;
+  link.className = 'text-link';
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'Consulter la publication ↗';
+  link.setAttribute('aria-label', 'Consulter la publication – ' + study.title);
+  article.append(title, byline, summary, link);
+  return item;
+}
+
 export async function loadPosts(grid) {
   try {
     const response = await fetch(source, {
@@ -68,8 +112,19 @@ export async function loadPosts(grid) {
       signal: AbortSignal.timeout(6000),
     });
     if (!response.ok) return;
-    const posts = parsePosts(await response.text());
+    const csv = await response.text();
+    const posts = parsePosts(csv);
     if (posts.length) grid.replaceChildren(...posts.map(card));
+    const studies = parseStudies(csv);
+    const list = document.querySelector('#publications-scientifiques ol');
+    if (studies !== null && list) {
+      list.replaceChildren(...studies.map(reference));
+      if (!studies.length) {
+        const message = document.createElement('li');
+        message.textContent = 'Aucune publication sélectionnée pour le moment.';
+        list.append(message);
+      }
+    }
   } catch {
     // The static profile link and studies remain available offline.
   }

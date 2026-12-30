@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePosts } from '../src/scripts/resources.js';
+import { parsePosts, parseStudies } from '../src/scripts/resources.js';
 import { readFileSync } from 'node:fs';
 
 const header = 'Date,Thème,Titre,Extrait,Lien LinkedIn\r\n';
@@ -26,4 +26,25 @@ test('ressources accessibles depuis le second sous-menu et sans script', () => {
   assert.ok(html.includes('href="/ressources/" aria-current="page"'));
   assert.ok(html.includes('Retrouver toutes mes publications sur LinkedIn'));
   assert.ok(!html.includes('Quel nouvel élan souhaitez-vous donner à vos projets'));
+});
+
+const combined = header.trim() + ',Titre scientifique,Auteurs,Année,Revue,Résumé,DOI\n';
+const study = 'Étude,Auteur,2022,Revue,"Résumé, limites",https://doi.org/10.1007/s11065-021-09519-y';
+
+test('les études et posts sont des sélections indépendantes dans le même CSV', () => {
+  const csv = combined + row.trim() + ',' + study + '\n,,,,,' + study;
+  assert.equal(parsePosts(csv).length, 1);
+  assert.equal(parseStudies(csv).length, 2);
+  assert.equal(parseStudies(csv)[0].doi, '10.1007/s11065-021-09519-y');
+  assert.equal(parseStudies(csv)[0].summary, 'Résumé, limites');
+  assert.deepEqual(parseStudies(combined + row.trim() + ',,,,,,'), []);
+  assert.equal(parseStudies(header + row), null);
+  assert.equal(parseStudies(combined + ',,,,,#REF!'), null);
+  assert.equal(parseStudies(combined + ',,,,,' + study.replace('doi.org', 'example.org')), null);
+});
+
+test('liens courts officiels de posts LinkedIn uniquement', () => {
+  const short = header + row.replace('www.linkedin.com/posts/exemple', 'lnkd.in/p/Ab-123');
+  assert.equal(parsePosts(short).length, 1);
+  assert.equal(parsePosts(short.replace('/p/', '/')).length, 0);
 });
