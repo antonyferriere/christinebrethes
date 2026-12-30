@@ -28,19 +28,19 @@ test('ressources accessibles depuis le second sous-menu et sans script', () => {
   assert.ok(!html.includes('Quel nouvel élan souhaitez-vous donner à vos projets'));
 });
 
-const combined = header.trim() + ',Titre scientifique,Auteurs,Année,Revue,Résumé,DOI\n';
-const study = 'Étude,Auteur,2022,Revue,"Résumé, limites",https://doi.org/10.1007/s11065-021-09519-y';
+const combined = header.trim() + ',Titre scientifique,Auteurs,Année,Revue,Résumé,URL directe\n';
+const study = 'Étude,Auteur,2022,Revue,"Résumé, limites",https://link.springer.com/article/10.1007/s11065-021-09519-y';
 
 test('les études et posts sont des sélections indépendantes dans le même CSV', () => {
   const csv = combined + row.trim() + ',' + study + '\n,,,,,' + study;
   assert.equal(parsePosts(csv).length, 1);
   assert.equal(parseStudies(csv).length, 2);
-  assert.equal(parseStudies(csv)[0].doi, '10.1007/s11065-021-09519-y');
+  assert.equal(parseStudies(csv)[0].url, 'https://link.springer.com/article/10.1007/s11065-021-09519-y');
   assert.equal(parseStudies(csv)[0].summary, 'Résumé, limites');
   assert.deepEqual(parseStudies(combined + row.trim() + ',,,,,,'), []);
   assert.equal(parseStudies(header + row), null);
   assert.equal(parseStudies(combined + ',,,,,#REF!'), null);
-  assert.equal(parseStudies(combined + ',,,,,' + study.replace('doi.org', 'example.org')), null);
+  assert.equal(parseStudies(combined + ',,,,,' + study.replace('https:', 'javascript:')), null);
 });
 
 test('liens courts officiels de posts LinkedIn uniquement', () => {

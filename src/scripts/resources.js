@@ -66,7 +66,7 @@ function card(post) {
 // A valid header without selected studies means the editor explicitly cleared the list.
 export function parseStudies(csv) {
   const [header, ...data] = rows(csv);
-  if (header?.slice(5, 11).join('|') !== 'Titre scientifique|Auteurs|Année|Revue|Résumé|DOI') return null;
+  if (header?.slice(5, 11).join('|') !== 'Titre scientifique|Auteurs|Année|Revue|Résumé|URL directe') return null;
   const studies = [];
   let hasContent = false;
   for (const row of data) {
@@ -75,9 +75,10 @@ export function parseStudies(csv) {
     hasContent = true;
     if (fields.length !== 6 || !fields.every(Boolean)) continue;
     const [title, authors, year, journal, summary, link] = fields;
-    const doi = link.replace(/^https:\/\/doi\.org\//i, '');
-    if (!/^\d{4}$/.test(year) || !/^10\.\d{4,9}\/[^\s]+$/.test(doi)) continue;
-    studies.push({ title, authors, year, journal, summary, doi });
+    if (!/^\d{4}$/.test(year) || !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/[^\s]+$/i.test(link)) continue;
+    let url;
+    try { url = new URL(link); } catch { continue; }
+    studies.push({ title, authors, year, journal, summary, url: url.href });
   }
   return hasContent && !studies.length ? null : studies;
 }
@@ -95,7 +96,7 @@ function reference(study) {
   const summary = document.createElement('p');
   summary.textContent = study.summary;
   const link = document.createElement('a');
-  link.href = 'https://doi.org/' + study.doi;
+  link.href = study.url;
   link.className = 'text-link';
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
