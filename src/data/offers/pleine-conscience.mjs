@@ -3,6 +3,7 @@ export default {
   "slug": "pleine-conscience",
   "title": "Méditation de pleine conscience",
   "eyebrow": "Un espace pour soi",
+  "cardLines": ["Se reconnecter à soi", "Cultiver l’équilibre", "Retrouver son élan"],
   "summary": "Se reconnecter à soi. Cultiver l'équilibre. Retrouver son élan.",
   "heroParagraphs": [
     "« La pleine conscience ne change pas toujours ce que nous vivons. Elle peut changer notre manière de le vivre. »"

@@ -3,6 +3,7 @@ export default {
   "slug": "sante-travail",
   "title": "Santé & Travail",
   "eyebrow": "Santé et vie professionnelle",
+  "cardLines": ["Prendre soin de soi.", "Retrouver sa place au travail."],
   "summary": "Prendre soin de soi, retrouver sa place au travail.",
   "heroParagraphs": [
     "Vivre avec une maladie chronique, traverser un épuisement professionnel ou composer avec une santé fragilisée peut profondément transformer notre rapport au travail.",
