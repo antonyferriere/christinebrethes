@@ -40,23 +40,13 @@ export const references = [
     "logoAuthorized": true
   },
   {
-    "id": "nextformation",
-    "organization": "Nextformation",
-    "relationship": "Au sein de Next Group, j’ai animé des ateliers de formation et participé à des jurys étudiants.",
+    "id": "les-fondatrices",
+    "organization": "Les Fondatrices",
+    "relationship": "Collectif",
     "contentApproved": true,
-    "logo": "/assets/organisations/nextformation.webp",
-    "width": 298,
-    "height": 75,
-    "logoAuthorized": true
-  },
-  {
-    "id": "eimp",
-    "organization": "EIMP",
-    "relationship": "J’ai également collaboré avec cette école de Next Group.",
-    "contentApproved": true,
-    "logo": "/assets/organisations/eimp.webp",
-    "width": 406,
-    "height": 220,
+    "logo": "/assets/organisations/les-fondatrices.png",
+    "width": 493,
+    "height": 101,
     "logoAuthorized": true
   }
 ];
