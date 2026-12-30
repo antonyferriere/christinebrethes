@@ -168,36 +168,41 @@ export default {
       "after": []
     },
     {
-      "presentation": {"layout": "cards", "images": ["livres-fleurs","hero/espace-atelier","salon-accueil","hero/pleine-conscience","pages/bureau-ordinateur"]},
+      "presentation": {"layout": "cards"},
       "eyebrow": "Concrètement",
       "title": "Des formats adaptés à votre réalité.",
       "paragraphs": [],
       "blocks": [
         {
+          "icon": "microphone",
           "title": "Conférences & sensibilisation",
           "paragraphs": [
             "Pour ouvrir le dialogue, partager des connaissances et sensibiliser vos équipes à un enjeu spécifique."
           ]
         },
         {
+          "icon": "group",
           "title": "Ateliers collectifs & formations",
           "paragraphs": [
             "Pour expérimenter des outils concrets, développer des compétences et favoriser les échanges entre participants."
           ]
         },
         {
+          "icon": "conversation",
           "title": "Coaching & accompagnement individuel",
           "paragraphs": [
             "Pour accompagner les managers, les collaborateurs et les personnes traversant une période de changement."
           ]
         },
         {
+          "icon": "lotus",
           "title": "Cycles de pleine conscience",
           "paragraphs": [
             "Pour découvrir et approfondir progressivement des pratiques d'attention et de prise de recul adaptées au contexte professionnel."
           ]
         },
         {
+          "icon": "calendar",
           "title": "Séminaires & journées thématiques",
           "paragraphs": [
             "Pour mobiliser un collectif autour de la coopération, du développement professionnel, de la santé mentale ou des transitions."

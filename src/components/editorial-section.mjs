@@ -39,8 +39,15 @@ const benefitIcons = [
   ],
 ];
 
-function benefitIcon(groupIndex, cardIndex) {
-  const shape = benefitIcons[groupIndex]?.[cardIndex];
+const formatIcons = {
+  microphone: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/>',
+  group: '<circle cx="12" cy="8" r="3"/><path d="M6 20v-1a6 6 0 0 1 12 0v1M6 6a3 3 0 0 0 0 6m12-6a3 3 0 0 1 0 6M2 19a5 5 0 0 1 3-5m17 5a5 5 0 0 0-3-5"/>',
+  conversation: '<path d="M3 4h13v10H8l-5 4zm7 13h6l5 4V9h-2"/>',
+  lotus: '<path d="M12 20Q4 13 12 3q8 10 0 17ZM8 10Q5 8 2 8q0 11 10 12Q22 19 22 8q-3 0-6 2"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/>'
+};
+
+function decorativeIcon(shape) {
   if (!shape) return '';
   return `<span class="benefit-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${shape}</svg></span>`;
 }
@@ -49,7 +56,7 @@ function sectionContent(section, presentation) {
   const renderBody = block => `${paragraphs(block.paragraphs)}${block.items ? list(block.items) : ''}`;
   const cards = (section.blocks || []).map((block, index, all) => {
     if (block.cards) {
-      const items = block.cards.map((card, cardIndex) => `<li class="benefit-item">${benefitIcon(index, cardIndex)}<div class="benefit-copy"><h4 class="benefit-title">${escape(card.title)}</h4><p>${escape(card.text)}</p></div></li>`).join('');
+      const items = block.cards.map((card, cardIndex) => `<li class="benefit-item">${decorativeIcon(benefitIcons[index]?.[cardIndex])}<div class="benefit-copy"><h4 class="benefit-title">${escape(card.title)}</h4><p>${escape(card.text)}</p></div></li>`).join('');
       return `<div class="benefit-group"><h3>${escape(block.title)}</h3><ul class="benefit-list" role="list">${items}</ul></div>`;
     }
     if (presentation?.layout === 'domains') {
@@ -60,7 +67,7 @@ function sectionContent(section, presentation) {
     }
     if (presentation?.layout === 'cards') {
       const image = presentation.images?.[index];
-      return `<article class="editorial-block editorial-image-card">${image ? cardImage(image) : ''}<div class="editorial-card-body"><h3>${blockTitle(block.title, presentation)}</h3>${renderBody(block)}</div></article>`;
+      return `<article class="editorial-block editorial-image-card">${image ? cardImage(image) : ''}<div class="editorial-card-body">${decorativeIcon(formatIcons[block.icon])}<h3>${blockTitle(block.title, presentation)}</h3>${renderBody(block)}</div></article>`;
     }
     return `<article${presentation ? ' class="editorial-block"' : ''}><h3>${blockTitle(block.title, presentation)}</h3>${presentation ? '<div>' : ''}${renderBody(block)}${presentation ? '</div>' : ''}</article>`;
   }).join('');

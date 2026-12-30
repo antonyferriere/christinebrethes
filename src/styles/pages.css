@@ -223,6 +223,8 @@ textarea { resize: vertical; }
   align-items: start;
   gap: var(--space-3);
 }
+.editorial-card-body > .benefit-icon { margin-bottom: var(--space-3); }
+.editorial-card-body > .benefit-icon,
 .editorial-benefits .benefit-icon {
   display: grid;
   place-items: center;
