@@ -16,6 +16,9 @@ import './consent-ui.js';
 import './analytics.js';
 import { initializeContact } from './contact.js';
 
+const posts = document.querySelector('[data-posts]');
+if (posts) import('./resources.js').then(({ loadPosts }) => loadPosts(posts));
+
 const menu = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#navigation');
 const closeSubmenu = initializeSubmenu(navigation);

@@ -9,7 +9,7 @@ export const paragraphs = (items = [], emphasis) => items.map((item, index) => {
   }
   return `<p${index === emphasis ? ' class="editorial-emphasis"' : ''}>${escape(item).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>')}</p>`;
 }).join('');
-export const actions = (items = [], variant = '') => items.length ? `<div class="editorial-actions">${items.map(({ label, audience }) => button(label, audience === 'organisation' ? '/contact/?profil=organisation' : audience === 'contact' ? '/contact/' : site.booking.url || '/contact/', variant)).join('')}</div>` : '';
+export const actions = (items = [], variant = '') => items.length ? `<div class="editorial-actions">${items.map(({ label, audience, href }) => button(label, href ?? (audience === 'organisation' ? '/contact/?profil=organisation' : audience === 'contact' ? '/contact/' : site.booking.url || '/contact/'), variant)).join('')}</div>` : '';
 
 function blockTitle(title, presentation) {
   if (presentation?.layout !== 'narrative' || !title.includes(' — ')) return escape(title);

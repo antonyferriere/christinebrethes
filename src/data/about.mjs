@@ -12,7 +12,8 @@ export default {
     {
       "label": "Me contacter",
       "audience": "contact"
-    }
+    },
+    {"label": "Découvrir mes ressources", "href": "/ressources/"}
   ],
   "sections": [
     {

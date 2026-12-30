@@ -1,7 +1,18 @@
 // A disclosure keeps ordinary links and native Tab navigation (not an ARIA menu).
 export function initializeSubmenu(navigation) {
-  const item = navigation.querySelector('.nav-disclosure');
-  if (!item) return () => {};
+  const menus = [];
+  let active;
+  for (const item of navigation.querySelectorAll('.nav-disclosure')) {
+    const close = bindDisclosure(navigation, item, (next) => {
+      if (active && active !== next) active(false);
+      active = next;
+    }, () => active);
+    menus.push(close);
+  }
+  return () => menus.forEach(close => close());
+}
+
+function bindDisclosure(navigation, item, activate, current) {
   const toggle = item.querySelector('.submenu-toggle');
   const panel = item.querySelector('.nav-submenu');
   const desktop = matchMedia('(min-width: 1200px)');
@@ -10,6 +21,7 @@ export function initializeSubmenu(navigation) {
   const headerRow = header.querySelector('.header-inner');
   let open = false, timer;
   function measureExtension() {
+    if (desktop.matches && current() && current() !== setOpen) return;
     // The border box excludes margins; reserve the space below the left border too.
     const marginBottom = parseFloat(getComputedStyle(panel).marginBottom) || 0;
     const extension = desktop.matches
@@ -23,8 +35,9 @@ export function initializeSubmenu(navigation) {
     clearTimeout(timer);
     // Mobile offers are always available; only desktop is a disclosure.
     open = !desktop.matches || value;
+    if (desktop.matches && open) activate(setOpen);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Masquer les offres Accompagnements' : 'Afficher les offres Accompagnements');
+    toggle.setAttribute('aria-label', `${open ? 'Masquer' : 'Afficher'} le sous-menu ${panel.id === 'about-submenu' ? 'À propos' : 'Accompagnements'}`);
     item.classList.toggle('is-expanded', open);
     panel.inert = !open;
     measureExtension();
