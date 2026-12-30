@@ -15,7 +15,7 @@ export default {
   ],
   "sections": [
     {
-      "presentation": {"layout": "split", "image": "vase-fleurs", "emphasis": 2},
+      "presentation": {"layout": "split", "image": "pages/main", "emphasis": 2},
       "title": "Et si vous vous accordiez un temps pour vous ?",
       "paragraphs": [
         "Dans un quotidien souvent rythmé par les exigences professionnelles, les responsabilités personnelles et les imprévus de la vie, nous avançons parfois en pilote automatique, sans prendre le temps d'écouter nos besoins.",
@@ -88,7 +88,7 @@ export default {
       ]
     },
     {
-      "presentation": {"layout": "split", "tone": "ivory", "image": "livres-fleurs", "emphasis": 3},
+      "presentation": {"layout": "split", "tone": "ivory", "image": "pages/aube", "emphasis": 3},
       "title": "La pleine conscience à la lumière des neurosciences",
       "after": ["Pour aller plus loin, découvrez ce que les études nous apprennent sur le stress, la mémoire et la prévention des rechutes dépressives."],
       "actions": [{"label": "Découvrir les publications scientifiques", "href": "/ressources/#publications-scientifiques"}],

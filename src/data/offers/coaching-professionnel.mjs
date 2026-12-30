@@ -14,7 +14,7 @@ export default {
   ],
   "sections": [
     {
-      "presentation": {"layout": "split", "image": "livres-fleurs", "emphasis": 4},
+      "presentation": {"layout": "split", "image": "pages/racines", "emphasis": 4},
       "eyebrow": "Un espace pour avancer",
       "title": "Donner une nouvelle direction à votre parcours",
       "paragraphs": [
