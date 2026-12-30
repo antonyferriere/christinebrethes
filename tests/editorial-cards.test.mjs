@@ -8,6 +8,13 @@ import about from '../src/data/about.mjs';
 test('chaque carte éditoriale possède un visuel local responsive', () => {
   for (const page of [...offers, about]) {
     for (const section of page.sections.filter(section => section.presentation?.layout === 'cards')) {
+      if (page.slug === 'entreprises-organisations' && section.title === 'Des formats adaptés à votre réalité.') {
+        const html = editorialSection(section, 0);
+        assert.equal(new Set(section.blocks.map(block => block.icon)).size, 5);
+        assert.equal((html.match(/class="benefit-icon" aria-hidden="true"><svg/g) || []).length, 5);
+        assert.doesNotMatch(html, /<img/);
+        continue;
+      }
       assert.equal(section.presentation.images.length, section.blocks.length);
       for (const name of section.presentation.images) {
         for (const size of [480, 800]) assert.ok(existsSync(`public/assets/${name}-${size}.webp`));
