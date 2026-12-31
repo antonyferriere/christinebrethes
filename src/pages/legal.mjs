@@ -1,5 +1,5 @@
 import { privacyConfig } from '../data/privacy-config.mjs';
-import { site } from '../data/site.mjs';
+import { site } from '../data/site.mjs'; 
 
 export function legalPage() {
   return `<section class="container page-hero compact"><p class="eyebrow">Informations du site</p><h1>Mentions légales</h1></section>
