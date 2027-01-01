@@ -1,3 +1,4 @@
+import { programDetail } from './program-detail.mjs';
 import { readdirSync } from 'node:fs';
 import { escape, button, list, faq, arrow } from './ui.mjs';
 import { site } from '../data/site.mjs';
@@ -125,6 +126,7 @@ function pricingCards(pricing) {
       <p class="pricing-amount">${amount}${ranged || entry.price != null ? '<span class="pricing-tax">TTC</span>' : ''}</p>
       <p class="pricing-description">${escape(entry.description)}</p>
       ${formats}
+      ${programDetail(entry)}
     </article>`;
   }).join('');
 }

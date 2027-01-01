@@ -2,7 +2,7 @@ import { bindCardAction, bindDisclosureCard } from './card-actions.js';
 
 // Native details keep every topic accessible if JavaScript is unavailable.
 document.querySelectorAll('.domain-disclosure').forEach((disclosure, index) => {
-  const card = disclosure.closest('.editorial-domain-card');
+  const card = disclosure.closest('.editorial-domain-card, .editorial-price-card');
   if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) {
     bindDisclosureCard(card, disclosure);
     return;
@@ -26,7 +26,7 @@ document.querySelectorAll('.domain-disclosure').forEach((disclosure, index) => {
   trigger.className = 'text-link domain-trigger';
   trigger.innerHTML = summary.innerHTML;
   const triggers = [trigger];
-  const cardTitle = card.querySelector('.editorial-card-body > h3');
+  const cardTitle = card.querySelector(':scope > div > h3, .editorial-card-body > h3');
   const titleTrigger = document.createElement('button');
   titleTrigger.className = 'domain-title-trigger';
   titleTrigger.append(...cardTitle.childNodes);
@@ -52,7 +52,8 @@ document.querySelectorAll('.domain-disclosure').forEach((disclosure, index) => {
     button.addEventListener('click', () => {
       opener = button;
       dialog.showModal();
-      title.focus();
+      dialog.scrollTop = 0;
+      title.focus({ preventScroll: true });
       document.documentElement.classList.add('domain-dialog-open');
     });
   });
