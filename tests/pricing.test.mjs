@@ -23,9 +23,9 @@ test('coaching : première rencontre offerte, séance à 75 € et trois program
   assert.match(offerPrices['coaching-professionnel'].introduction, /Un premier échange offert et sans engagement afin de déterminer le parcours qui vous correspond/);
   assert.deepEqual(coachingPrograms.entries.map(({ name, duration, price }) =>
     [name, duration, price]), [
-    ['Coaching Déclic', '3 séances · 2 mois', 210],
-    ['Coaching Élan', '6 séances · 3 mois', 400],
-    ['Coaching Transformation', '8 séances · 4 mois', 500],
+    ['Coaching Déclic', '3 séances · 6 à 8 semaines', 210],
+    ['Coaching Élan', '6 séances · environ 3 mois', 400],
+    ['Coaching Transformation', '8 séances · environ 4 mois', 500],
   ]);
   for (const program of coachingPrograms.entries) assert.ok(program.description.length > 50);
   assert.equal(coachingPrograms.entries[0].startNewRow, true);
@@ -59,7 +59,7 @@ test('Santé & Travail : uniquement échange offert et séance 75 €, sans prog
 
 test('page Coaching : prix et descriptions des trois programmes dans les compositions éditoriales', () => {
   const page = html('accompagnements/coaching-professionnel');
-  for (const value of ['Coaching Déclic','Coaching Élan','Coaching Transformation','210 €','400 €','500 €','3 séances · 2 mois','6 séances · 3 mois','8 séances · 4 mois']) {
+  for (const value of ['Coaching Déclic','Coaching Élan','Coaching Transformation','210 €','400 €','500 €','3 séances · 6 à 8 semaines','6 séances · environ 3 mois','8 séances · environ 4 mois']) {
     assert.ok(page.includes(value), value);
   }
   assert.match(page, /id="tarifs-coaching-professionnel" class="section editorial-composition editorial-pricing/);
@@ -154,4 +154,29 @@ test('informations pratiques et note complémentaire dans la même section ivoir
   assert.match(css, /\.editorial-tone-ivory\s*\{\s*background:\s*var\(--color-ivory\)/);
   assert.match(css, /\.care-note\s*\{[^}]*background:\s*var\(--color-sage\)/);
   assert.match(css, /\.pricing-care-note\s*\{\s*margin-top:\s*var\(--space-8\)/);
+});
+
+test('les fiches de coaching restent lisibles sans script et proposent l’entretien découverte', () => {
+  for (const path of ['tarifs', 'accompagnements/coaching-professionnel']) {
+    const page = html(path);
+    for (const [index, entry] of coachingPrograms.entries.entries()) {
+      const start = page.indexOf(`<h3 data-domain-title>${entry.name}</h3>`);
+      assert.ok(start >= 0);
+      const detail = page.slice(start, page.indexOf('</details>', start));
+      assert.equal((detail.match(/<li>/g) || []).length, [3, 6, 8][index]);
+      for (const text of ['Carrière', 'Santé &amp; travail', '1 h 15', entry.detail.support,
+        'Je réserve mon entretien découverte', site.booking.url]) assert.ok(detail.includes(text), text);
+      if (index === 2) assert.equal((detail.match(/<em>/g) || []).length, 8);
+    }
+  }
+});
+
+test('les ateliers annoncent les deux formats, la jauge parisienne et le calendrier à venir', () => {
+  for (const path of ['tarifs', 'accompagnements/pleine-conscience']) {
+    const page = html(path);
+    for (const text of ['Découvrir et pratiquer', 'Pratiquer et approfondir', '25 € TTC par personne',
+      '35 € TTC par personne', 'Paris (7 personnes maximum)', 'Dates et thèmes à venir.']) {
+      assert.ok(page.includes(text), text);
+    }
+  }
 });

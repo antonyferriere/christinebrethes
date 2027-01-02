@@ -6,7 +6,7 @@ import { startPreview } from './preview.mjs';
 const pages = [
   '/', '/accompagnements/', '/accompagnements/coaching-professionnel/',
   '/accompagnements/sante-travail/', '/accompagnements/pleine-conscience/',
-  '/a-propos/', '/entreprises-organisations/'
+  '/tarifs/', '/a-propos/', '/entreprises-organisations/'
 ];
 const server = startPreview({ port: 0 });
 if (!server.listening) await once(server, 'listening');
@@ -39,6 +39,24 @@ try {
         for (const link of await page.locator('main .offer-content h3 a').all()) {
           const href = await link.getAttribute('href');
           assert.ok(pages.includes(href), label + ' ' + href);
+        }
+        const triggers = page.locator('.editorial-price-card .domain-trigger');
+        const expected = {
+          '/tarifs/': 4,
+          '/accompagnements/coaching-professionnel/': 3,
+          '/accompagnements/pleine-conscience/': 1,
+        };
+        assert.equal(await triggers.count(), expected[path] ?? 0, label);
+        for (const trigger of await triggers.all()) {
+          await trigger.focus();
+          await page.keyboard.press('Enter');
+          const dialog = page.locator('dialog[open]');
+          await dialog.waitFor({ state: 'visible', timeout: 3000 });
+          assert.ok(await dialog.locator('.program-detail').isVisible(), label);
+          assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label);
+          await page.keyboard.press('Escape');
+          await dialog.waitFor({ state: 'hidden' });
+          assert.ok(await trigger.evaluate(el => document.activeElement === el), label);
         }
         console.log('OK', label);
       }

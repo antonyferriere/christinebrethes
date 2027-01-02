@@ -1,3 +1,5 @@
+import { declic, elan, transformation, workshops } from './programs.mjs';
+
 // Tarifs finaux TTC confirmés dans les échanges avec Christine, novembre 2026.
 // Les futurs programmes hybrides Santé & Travail ne sont pas définis ni tarifés.
 export const discovery = {
@@ -21,20 +23,23 @@ export const coachingPrograms = {
   entries: [
     {
       name: 'Coaching Déclic',
+      detail: declic,
       startNewRow: true,
-      duration: '3 séances · 2 mois',
+      duration: '3 séances · 6 à 8 semaines',
       price: 210,
       description: 'Prendre du recul, débloquer une situation et retrouver la clarté nécessaire pour passer à l’action.',
     },
     {
       name: 'Coaching Élan',
-      duration: '6 séances · 3 mois',
+      detail: elan,
+      duration: '6 séances · environ 3 mois',
       price: 400,
       description: 'Révéler son potentiel, lever ses freins et avancer avec confiance vers ses objectifs.',
     },
     {
       name: 'Coaching Transformation',
-      duration: '8 séances · 4 mois',
+      detail: transformation,
+      duration: '8 séances · environ 4 mois',
       price: 500,
       description: 'Réinventer son avenir professionnel sans renoncer à l’essentiel : questionner sa trajectoire, redéfinir ses priorités et construire un projet aligné avec ses valeurs et ses ambitions.',
     },
@@ -52,11 +57,18 @@ export const meditationSession = {
 // Les deux formats sont proposés en présentiel et en visioconférence.
 export const meditationWorkshop = {
   name: 'Ateliers collectifs',
+  detail: workshops,
   duration: '1 h ou 1 h 30 · par personne',
   priceRange: { min: 25, max: 35 },
   formats: [
-    { duration: '1 h', price: 25 },
-    { duration: '1 h 30', price: 35 },
+    {
+      duration: '1 h', price: 25, title: 'Découvrir et pratiquer',
+      description: 'Accueil, méditations guidées, mouvements conscients et court échange de clôture. Des repères simples pour pratiquer chez soi.',
+    },
+    {
+      duration: '1 h 30', price: 35, title: 'Pratiquer et approfondir',
+      description: 'Méditations guidées, mouvements conscients puis, selon le thème, cercle de partage, échange de pratiques ou atelier d’écriture réflexive.',
+    },
   ],
   featured: true,
   description: 'Des pratiques guidées en petit groupe, en présentiel ou en visioconférence, accessibles aux débutants comme aux pratiquants réguliers.',
@@ -87,7 +99,7 @@ export const offerPrices = {
 export const pricingTerms = [
   {
     title: 'Lieux et visioconférence',
-    text: 'Les séances individuelles sont proposées en présentiel à Paris et à Champhol, près de Chartres, ainsi qu’à distance en visioconférence. Les ateliers collectifs de méditation sont accessibles en présentiel ou en visioconférence, en formats de 1 h et 1 h 30.',
+    text: 'Les séances individuelles sont proposées en présentiel à Paris et à Champhol, près de Chartres, ainsi qu’à distance en visioconférence. Les ateliers collectifs de méditation sont accessibles à Paris (7 personnes maximum) ou en visioconférence, en formats de 1 h et 1 h 30.',
   },
   {
     title: 'Règlement',
@@ -95,7 +107,7 @@ export const pricingTerms = [
   },
   {
     title: 'Programmes de coaching',
-    text: 'Les parcours Déclic, Élan et Transformation sont destinés à l’accompagnement des transitions de carrière. Leur nombre de séances, leur durée et leur tarif sont indiqués ci-dessus ; nous définissons ensemble le rythme des séances.',
+    text: 'Les parcours Déclic, Élan et Transformation accompagnent les transitions de carrière et les enjeux de santé au travail. Leur nombre de séances, leur durée et leur tarif sont indiqués ci-dessus ; nous définissons ensemble le rythme des séances.',
   },
   {
     title: 'Annulation ou report',
